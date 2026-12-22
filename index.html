@@ -14,8 +14,8 @@
     <meta property="og:locale" content="pt_PT">
     <meta property="og:locale:alternate" content="en_GB">
     <meta property="og:site_name" content="Renato Leão • Private Advisory">
-    <meta property="og:title" content="Feliz Natal & Próspero Ano Novo 2027 ✦ Renato Leão">
-    <meta property="og:description" content="Preparei um postal de Natal interactivo especial para si. Clique para abrir e ler a mensagem para 2027.">
+    <meta property="og:title" content="Feliz Natal · Merry Christmas 2027 ✦ Renato Leão">
+    <meta property="og:description" content="Um postal de Natal para si. A Christmas card for you.">
     <meta property="og:url" content="https://renatoleaopt-xmas-card.vercel.app/">
     <meta property="og:image" content="https://renatoleaopt-xmas-card.vercel.app/og-postal-natal-2026.jpg">
     <meta property="og:image:width" content="1200">
@@ -24,8 +24,8 @@
 
     <!-- Twitter / X Card Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Feliz Natal & Próspero Ano Novo 2027 ✦ Renato Leão">
-    <meta name="twitter:description" content="Abra este postal de Natal interactivo com os votos para 2027 de Renato Leão.">
+    <meta name="twitter:title" content="Feliz Natal · Merry Christmas 2027 ✦ Renato Leão">
+    <meta name="twitter:description" content="Um postal de Natal para si. A Christmas card for you.">
     <meta name="twitter:image" content="https://renatoleaopt-xmas-card.vercel.app/og-postal-natal-2026.jpg">
 
     <!-- Inline SVG Favicon -->
@@ -610,7 +610,7 @@
 
     <!-- Bottom Discreet Credit -->
     <footer class="w-full max-w-5xl text-center text-white/75 text-[11px] py-2 z-20 relative">
-        <span id="footerCredit">Renato Leão • Private Advisory no Porto e Norte • Zome Portugal</span>
+        <span id="footerCredit">Renato Leão | Zome Portugal</span>
     </footer>
 
     <!-- Two-Mode Customization & Share Modal (Brand-Safe Architecture) -->
@@ -657,6 +657,7 @@
                 <div>
                     <label for="inputLang" id="labelLinkLang" class="block text-xs font-semibold text-[#3d4a40] mb-1">Idioma do Link:</label>
                     <select id="inputLang" class="w-full px-3.5 py-2.5 rounded-xl border border-[#67786B]/30 bg-white text-sm text-[#252d27] focus:outline-none focus:ring-2 focus:ring-[#67786B]/45">
+                            <option value="bi" selected>Bilingue / Bilingual (PT + EN)</option>
                         <option value="pt">Português (PT-PT)</option>
                         <option value="en">English</option>
                     </select>
@@ -864,6 +865,8 @@
                     const langParam = params.get('lang');
                     if (langParam === 'en' || langParam === 'pt') {
                         currentLang = langParam;
+                    } else {
+                        currentLang = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
                     }
                     customPara = (params.get('para') || '').slice(0, 60);
                     // Support both new ?por= and legacy ?de= gracefully as forwarded attribution
@@ -874,7 +877,7 @@
                     inputPara.value = customPara;
                     inputPor.value = customPor;
                     inputMsg.value = customMsg;
-                    inputLang.value = currentLang;
+                    inputLang.value = 'bi';
                 } catch (err) {
                     console.warn('Erro ao ler parâmetros do URL:', err);
                 }
@@ -1090,7 +1093,7 @@
                     if (p) url.searchParams.set('para', p);
                     if (por) url.searchParams.set('por', por);
                     if (m) url.searchParams.set('msg', m);
-                    url.searchParams.set('lang', l);
+                    if (l !== 'bi') url.searchParams.set('lang', l);
 
                     generatedUrlInput.value = url.toString();
                 } catch (err) {
@@ -1167,7 +1170,9 @@
             // WhatsApp Share with forward intro
             document.getElementById('whatsappShareBtn').addEventListener('click', () => {
                 const lang = inputLang.value || currentLang;
-                const intro = i18n[lang].waShareIntroForward;
+                const intro = lang === 'bi'
+                    ? i18n.pt.waShareIntroForward.split('\n')[0] + '\n' + i18n.en.waShareIntroForward.split('\n')[0] + '\n'
+                    : i18n[lang].waShareIntroForward;
                 const text = encodeURIComponent(intro + generatedUrlInput.value);
                 window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
             });
@@ -1177,7 +1182,7 @@
                 customPara = inputPara.value.trim();
                 customPor = inputPor.value.trim();
                 customMsg = inputMsg.value.trim();
-                currentLang = inputLang.value || currentLang;
+                if (inputLang.value !== 'bi') currentLang = inputLang.value || currentLang;
                 isCardOpen = true;
                 cardWrapper.classList.add('is-open');
                 renderContent();
