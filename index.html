@@ -442,7 +442,7 @@
 
                         <!-- Vintage Car Illustration -->
                         <div class="relative z-10 w-full flex flex-col items-center justify-end mt-auto">
-                            <div class="w-[88%] max-w-[330px] -mb-3 sm:-mb-4 drop-shadow-xl">
+                            <div id="coverCar" class="w-[88%] max-w-[330px] -mb-3 sm:-mb-4 drop-shadow-xl">
                                 <svg viewBox="40 10 270 218" class="w-full h-auto" role="img" aria-label="Ilustração de automóvel clássico com Pai Natal e presentes">
                                     <use href="#vintage-santa-car" />
                                 </svg>
@@ -1010,6 +1010,57 @@
                 isCardOpen = !isCardOpen;
                 cardWrapper.classList.toggle('is-open', isCardOpen);
                 renderContent();
+                driveCar(!isCardOpen);
+            }
+
+            // Ao fechar o postal, o carro sai pela direita e regressa pela esquerda
+            let carDrive = null;
+            function driveCar(start) {
+                const car = document.getElementById('coverCar');
+                let note = document.getElementById('farewellNote');
+                if (!note) {
+                    const box = document.createElement('div');
+                    box.style.position = 'relative';
+                    box.style.width = '100%';
+                    box.style.display = 'flex';
+                    box.style.justifyContent = 'center';
+                    car.before(box);
+                    box.append(car);
+                    note = document.createElement('p');
+                    note.id = 'farewellNote';
+                    note.setAttribute('aria-live', 'polite');
+                    note.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 1rem;color:#fff;opacity:0;transition:opacity .8s;pointer-events:none';
+                    box.append(note);
+                }
+                if (carDrive) carDrive.cancel();
+                carDrive = null;
+                car.style.visibility = '';
+                note.style.opacity = '0';
+                note.textContent = '';
+                if (!start) return;
+
+                const showNote = () => {
+                    car.style.visibility = 'hidden';
+                    const lead = document.createElement('span');
+                    lead.style.cssText = 'font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.85';
+                    lead.textContent = currentLang === 'en' ? 'With warm wishes,' : 'Com votos de boas festas,';
+                    const name = document.createElement('strong');
+                    name.style.cssText = 'font-size:26px;font-weight:500;margin-top:.35rem';
+                    name.textContent = customPor.trim() || 'Renato Leão';
+                    note.append(lead, name);
+                    note.style.opacity = '1';
+                };
+
+                if (!car.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    showNote();
+                    return;
+                }
+                carDrive = car.animate([
+                    { transform: 'translate(0, 0)', easing: 'ease-in-out' },
+                    { transform: 'translate(-4%, 0)', offset: 0.2, easing: 'ease-in' },
+                    { transform: 'translate(150%, -2px)' }
+                ], { duration: 2200, delay: 900, fill: 'forwards' });
+                carDrive.onfinish = showNote;
             }
 
             cardFrontFlap.addEventListener('click', (e) => {
